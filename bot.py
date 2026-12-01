@@ -1,5 +1,7 @@
 import os
 import requests
+import threading
+from flask import Flask
 from telegram import Update
 from telegram.ext import Application, CommandHandler, ContextTypes
 
@@ -40,7 +42,16 @@ async def today(update: Update, context: ContextTypes.DEFAULT_TYPE):
         away = m["teams"]["away"]["name"]
         msg += f"{home} vs {away}\n"
     await update.message.reply_text(msg)
+web = Flask(__name__)
 
+@web.route('/')
+def home():
+    return "Bot is running"
+
+def run_web():
+    web.run(host='0.0.0.0', port=int(os.environ.get("PORT", 10000)))
+
+threading.Thread(target=run_web, daemon=True).start()
 app = Application.builder().token(TOKEN).build()
 app.add_handler(CommandHandler("start", start))
 app.add_handler(CommandHandler("live", live))
